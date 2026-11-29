@@ -1,0 +1,30 @@
+url: https://bjklab.github.io/lv2sra/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles]
+    right: [search, github]
+
+reference:
+  - title: Prepare SRA submissions
+    desc: >
+      Turn a LIMS sample report into the BioSample attributes and SRA
+      metadata tables for an NCBI SRA submission.
+    contents:
+      - prepare_sra_metadata
+  - title: BioSample templates
+    desc: >
+      The column layouts of the NCBI BioSample packages that
+      prepare_sra_metadata() writes.
+    contents:
+      - biosample_templates
+
+articles:
+  - title: Workflows
+    navbar: Workflows
+    contents:
+      - metagenome-workflow
+      - microbe-workflow

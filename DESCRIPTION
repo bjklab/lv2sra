@@ -5,7 +5,8 @@ Version: 0.1.6
 Author: Brendan J. Kelly
 Maintainer: Brendan J. Kelly <brendank@upenn.edu>
 Description: Converts common-format LIMS data listings into metadata appropriate for SRA biosamples (Microbe or Metagenome packages).
-URL: http://github.com/bjklab/lv2sra
+URL: https://bjklab.github.io/lv2sra/, https://github.com/bjklab/lv2sra
+BugReports: https://github.com/bjklab/lv2sra/issues
 Depends:
     R (>= 4.0)
 Imports:
