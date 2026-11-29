@@ -11,6 +11,10 @@ Depends:
 Imports:
     readxl,
     writexl
+Suggests:
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
