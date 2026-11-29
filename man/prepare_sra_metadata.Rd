@@ -43,6 +43,7 @@ prepare_sra_metadata(
      `Plasma (EDTA)` = "blood",
     `Whole Blood` = "blood", `Whole Blood (EDTA)` = "blood", `Whole Blood (Heparin)` =
     "blood"),
+  environmental_sample_types = c("Environmental Swab", "Environment", "Fomite Swab"),
   include_subject_id = TRUE,
   fastq_dir = NULL,
   library_strategy = "WGS",
@@ -74,9 +75,11 @@ vocabulary, e.g. `"USA: Pennsylvania, Philadelphia"`.}
 for the metagenome package; optional (left blank if `"missing"`) for the
 microbe package.}
 
-\item{host}{Natural host organism, as a full taxonomic name. Only applied
-to samples from a human metagenome (organism starting with "human"); left
-blank for environmental samples and blanks.}
+\item{host}{Natural host organism, as a full taxonomic name. For the
+metagenome package, only applied to samples from a human metagenome
+(organism starting with "human"); left blank for environmental samples and
+blanks. For the microbe package, applied to every isolate except those
+cultured from `environmental_sample_types`.}
 
 \item{metagenome_organism}{For the metagenome package: either a named
 character vector mapping specimen types to NCBI Taxonomy metagenome
@@ -117,6 +120,10 @@ report's "Microbial Species" column is used; samples with no organism get
 \item{body_site}{Named character vector mapping specimen types to the
 body site written to `host_tissue_sampled` (microbe package only).}
 
+\item{environmental_sample_types}{Specimen types from the built environment
+rather than a host. Isolates cultured from them get a blank `host`
+(microbe package only).}
+
 \item{include_subject_id}{If `TRUE`, the report's "External Participant ID"
 is added as the custom BioSample attribute `host_subject_id`. The internal
 "Participant" ID is never exported.}
@@ -151,7 +158,12 @@ metagenome package and `"GENOMIC"` for the microbe package.}
 vocabulary (e.g. `"Illumina NovaSeq 6000"`, `"Illumina NovaSeq X"`).}
 
 \item{design_description}{Free-text description of library preparation.
-If `NULL`, a description is generated from the package and sample type.}
+If `NULL`, a description is generated from the package and sample type,
+e.g. "Paired-end whole-genome sequencing of DNA extracted from an isolate
+cultured from throat swab". The SRA `title` is generated the same way:
+from the specimen type for metagenomes, and from the organism and Sample
+ID for isolates (e.g. "Whole-genome sequencing of Staphylococcus aureus
+isolate S_240926_02278").}
 }
 \value{
 A list with two data frames: `biosample` (BioSample attributes, in

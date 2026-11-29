@@ -38,9 +38,11 @@
 #' @param lat_lon Latitude and longitude, e.g. `"39.95 N 75.19 W"`. Mandatory
 #'   for the metagenome package; optional (left blank if `"missing"`) for the
 #'   microbe package.
-#' @param host Natural host organism, as a full taxonomic name. Only applied
-#'   to samples from a human metagenome (organism starting with "human"); left
-#'   blank for environmental samples and blanks.
+#' @param host Natural host organism, as a full taxonomic name. For the
+#'   metagenome package, only applied to samples from a human metagenome
+#'   (organism starting with "human"); left blank for environmental samples and
+#'   blanks. For the microbe package, applied to every isolate except those
+#'   cultured from `environmental_sample_types`.
 #' @param metagenome_organism For the metagenome package: either a named
 #'   character vector mapping specimen types to NCBI Taxonomy metagenome
 #'   names, or a single string applied to every sample. Unmapped types get
@@ -75,6 +77,9 @@
 #'   `sample_type` attribute, e.g. `"cell culture"` or `"mixed culture"`.
 #' @param body_site Named character vector mapping specimen types to the
 #'   body site written to `host_tissue_sampled` (microbe package only).
+#' @param environmental_sample_types Specimen types from the built environment
+#'   rather than a host. Isolates cultured from them get a blank `host`
+#'   (microbe package only).
 #' @param include_subject_id If `TRUE`, the report's "External Participant ID"
 #'   is added as the custom BioSample attribute `host_subject_id`. The internal
 #'   "Participant" ID is never exported.
@@ -102,7 +107,12 @@
 #' @param instrument_model Sequencing instrument, using SRA's controlled
 #'   vocabulary (e.g. `"Illumina NovaSeq 6000"`, `"Illumina NovaSeq X"`).
 #' @param design_description Free-text description of library preparation.
-#'   If `NULL`, a description is generated from the package and sample type.
+#'   If `NULL`, a description is generated from the package and sample type,
+#'   e.g. "Paired-end whole-genome sequencing of DNA extracted from an isolate
+#'   cultured from throat swab". The SRA `title` is generated the same way:
+#'   from the specimen type for metagenomes, and from the organism and Sample
+#'   ID for isolates (e.g. "Whole-genome sequencing of Staphylococcus aureus
+#'   isolate S_240926_02278").
 #'
 #' @return A list with two data frames: `biosample` (BioSample attributes, in
 #'   template column order) and `sra` (SRA metadata, with `filename` and
@@ -193,6 +203,10 @@ prepare_sra_metadata <- function(input_xlsx,
                                    "Whole Blood"            = "blood",
                                    "Whole Blood (EDTA)"     = "blood",
                                    "Whole Blood (Heparin)"  = "blood"
+                                 ),
+                                 environmental_sample_types = c(
+                                   "Environmental Swab", "Environment",
+                                   "Fomite Swab"
                                  ),
                                  include_subject_id = TRUE,
                                  fastq_dir = NULL,
@@ -405,7 +419,9 @@ prepare_sra_metadata <- function(input_xlsx,
       bioproject_accession = bioproject_accession,
       organism             = organism,
       isolate              = report$Sample,
-      host                 = host,
+      # Isolates cultured from the built environment have no host.
+      host                 = ifelse(sample_type %in% environmental_sample_types,
+                                    "", host),
       isolation_source     = sample_type,
       collection_date      = collection_date,
       geo_loc_name         = geo_loc_name,
@@ -447,18 +463,29 @@ prepare_sra_metadata <- function(input_xlsx,
   }
 
   # ---- SRA metadata table (one row per sample, R1 + R2 files) ---------------
-  seq_label <- if (package == "metagenome") "shotgun metagenomic" else "whole-genome"
-  if (is.null(design_description)) {
-    design_description <- paste("Paired-end", seq_label,
-                                 "sequencing of DNA extracted from",
-                                 tolower(sample_type))
+  # Metagenomes are described by their specimen; isolates by their organism
+  # and the specimen they were cultured from.
+  specimen <- tolower(sample_type)
+  if (package == "metagenome") {
+    sra_title <- paste0("Shotgun metagenomic sequencing of ", specimen,
+                        " (", report$Sample, ")")
+    default_description <- paste("Paired-end shotgun metagenomic sequencing",
+                                 "of DNA extracted from", specimen)
+  } else {
+    known_organism <- organism != "missing"
+    sra_title <- paste0("Whole-genome sequencing of ",
+                        ifelse(known_organism, paste0(organism, " "), ""),
+                        "isolate ", report$Sample)
+    default_description <- paste0(
+      "Paired-end whole-genome sequencing of DNA extracted from an isolate",
+      ifelse(sample_type != "missing", paste(" cultured from", specimen), "")
+    )
   }
+  if (is.null(design_description)) design_description <- default_description
   sra <- data.frame(
     sample_name        = report$Sample,
     library_ID         = report$Sample,
-    title              = paste0(toupper(substr(seq_label, 1, 1)),
-                                substring(seq_label, 2), " sequencing of ",
-                                tolower(sample_type), " (", report$Sample, ")"),
+    title              = sra_title,
     library_strategy   = library_strategy,
     library_source     = library_source,
     library_selection  = library_selection,
