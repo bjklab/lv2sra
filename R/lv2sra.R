@@ -20,9 +20,10 @@
 #' in `input_xlsx`.
 #'
 #' Samples whose "Sample Type" is a laboratory derivative (see
-#' `derived_sample_types`, e.g. DNA or Cell Lysate) are described by the
-#' specimen they came from, taken from the "Original Sample Type" column. That
-#' specimen type sets the organism, `isolation_source` and body site.
+#' `derived_sample_types`, e.g. DNA, Cell Lysate or a bacterial isolate) are
+#' described by the specimen they came from, taken from the "Original Sample
+#' Type" column. That specimen type sets the organism, `isolation_source`, body
+#' site and, for isolates, whether there is a host.
 #'
 #' @param input_xlsx Path to the sample report. Must contain the columns
 #'   "Sample", "Sample Type" and "Collection Date". "External Participant ID",
@@ -67,8 +68,10 @@
 #'   Bacterial cultures and isolates are left unmapped: they belong in the
 #'   microbe package.
 #' @param derived_sample_types "Sample Type" values that are laboratory
-#'   derivatives rather than specimens. For these samples the "Original Sample
-#'   Type" column is used instead, when it is filled in.
+#'   derivatives rather than specimens, including cultured isolates ("Bacterial
+#'   Cell Iso"). For these samples the "Original Sample Type" column is used
+#'   instead, when it is filled in, so an isolate is described by the specimen
+#'   it was cultured from.
 #' @param microbe_organism For the microbe package: organism name applied to
 #'   every sample (or a vector with one value per sample). If `NULL`, the
 #'   report's "Microbial Species" column is used; samples with no organism get
@@ -176,7 +179,8 @@ prepare_sra_metadata <- function(input_xlsx,
                                  ),
                                  derived_sample_types = c(
                                    "DNA", "RNA", "Cell Lysate", "Cell Pellet",
-                                   "Cells", "Cell Suspension", "Fluid", "Virus"
+                                   "Cells", "Cell Suspension", "Fluid", "Virus",
+                                   "Bacterial Cell Iso"
                                  ),
                                  microbe_organism = NULL,
                                  microbe_sample_type = "missing",
@@ -326,8 +330,8 @@ prepare_sra_metadata <- function(input_xlsx,
       }
 
   # ---- Specimen type ---------------------------------------------------------
-  # Derivatives (DNA, Cell Lysate, ...) are described by the specimen they came
-  # from, recorded in "Original Sample Type".
+  # Derivatives (DNA, Cell Lysate, isolates, ...) are described by the specimen
+  # they came from, recorded in "Original Sample Type".
   sample_type <- report$`Sample Type`
   if ("Original Sample Type" %in% names(report)) {
     original_type <- report$`Original Sample Type`
