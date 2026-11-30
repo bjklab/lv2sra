@@ -183,9 +183,10 @@ dropped for lack of sequence files (step 5).
 Give the attributes that are the same for every isolate: the location of
 collection (in the INSDC country vocabulary, and optionally as latitude
 and longitude), the mandatory Microbe `sample_type`, and the sequencing
-details. “Bacterial Cell Iso” is not one of the default
-`derived_sample_types`, so add it: each isolate is then described by the
-specimen it was cultured from.
+details. “Bacterial Cell Iso” is one of the default
+`derived_sample_types`, so each isolate is described by the specimen it
+was cultured from, its `Original Sample Type`; add any other isolate
+types your LIMS uses to that argument.
 
 ``` r
 
@@ -196,7 +197,6 @@ meta <- prepare_sra_metadata(
   geo_loc_name         = "USA: Pennsylvania, Philadelphia",
   lat_lon              = "39.95 N 75.19 W",
   microbe_sample_type  = "cell culture",
-  derived_sample_types = "Bacterial Cell Iso",
   library_strategy     = "WGS",
   library_selection    = "RANDOM",
   platform             = "ILLUMINA",
@@ -355,7 +355,6 @@ meta_run <- prepare_sra_metadata(
   geo_loc_name         = "USA: Pennsylvania, Philadelphia",
   lat_lon              = "39.95 N 75.19 W",
   microbe_sample_type  = "cell culture",
-  derived_sample_types = "Bacterial Cell Iso",
   fastq_dir            = "fastq",
   instrument_model     = "Illumina NovaSeq 6000"
 )

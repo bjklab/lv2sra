@@ -37,7 +37,7 @@ in `input_xlsx`."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">lv2sra</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,7 +115,7 @@ in `input_xlsx`.</p>
 <span>     Buffer <span class="op">=</span></span>
 <span>    <span class="st">"blank sample"</span><span class="op">)</span>,</span>
 <span>  derived_sample_types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DNA"</span>, <span class="st">"RNA"</span>, <span class="st">"Cell Lysate"</span>, <span class="st">"Cell Pellet"</span>, <span class="st">"Cells"</span>,</span>
-<span>    <span class="st">"Cell Suspension"</span>, <span class="st">"Fluid"</span>, <span class="st">"Virus"</span><span class="op">)</span>,</span>
+<span>    <span class="st">"Cell Suspension"</span>, <span class="st">"Fluid"</span>, <span class="st">"Virus"</span>, <span class="st">"Bacterial Cell Iso"</span><span class="op">)</span>,</span>
 <span>  microbe_organism <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  microbe_sample_type <span class="op">=</span> <span class="st">"missing"</span>,</span>
 <span>  body_site <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Stool <span class="op">=</span> <span class="st">"feces"</span>, Feces <span class="op">=</span> <span class="st">"feces"</span>, `Stool in Glycerol` <span class="op">=</span> <span class="st">"feces"</span>,</span>
@@ -209,8 +209,10 @@ microbe package.</p></dd>
 
 <dt id="arg-derived-sample-types">derived_sample_types<a class="anchor" aria-label="anchor" href="#arg-derived-sample-types"></a></dt>
 <dd><p>"Sample Type" values that are laboratory
-derivatives rather than specimens. For these samples the "Original Sample
-Type" column is used instead, when it is filled in.</p></dd>
+derivatives rather than specimens, including cultured isolates ("Bacterial
+Cell Iso"). For these samples the "Original Sample Type" column is used
+instead, when it is filled in, so an isolate is described by the specimen
+it was cultured from.</p></dd>
 
 
 <dt id="arg-microbe-organism">microbe_organism<a class="anchor" aria-label="anchor" href="#arg-microbe-organism"></a></dt>
@@ -303,9 +305,10 @@ isolate S_240926_02278").</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Samples whose "Sample Type" is a laboratory derivative (see
-`derived_sample_types`, e.g. DNA or Cell Lysate) are described by the
-specimen they came from, taken from the "Original Sample Type" column. That
-specimen type sets the organism, `isolation_source` and body site.</p>
+`derived_sample_types`, e.g. DNA, Cell Lysate or a bacterial isolate) are
+described by the specimen they came from, taken from the "Original Sample
+Type" column. That specimen type sets the organism, `isolation_source`, body
+site and, for isolates, whether there is a host.</p>
     </div>
 
     <div class="section level2">
